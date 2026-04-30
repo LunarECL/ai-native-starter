@@ -1,0 +1,121 @@
+# =============================================================================
+# AI Debug Contract
+# =============================================================================
+# This file is the single source of truth for AI agents working on this repo.
+# It tells them: where to look for evidence, what tools to use, what to never
+# touch. Update this whenever the project's runtime topology changes.
+# =============================================================================
+
+project: ai-native-starter
+description: >
+  Replace this with a one-paragraph description of the project. The AI agent
+  reads this before doing anything, so be specific about what the system does
+  and who depends on it.
+
+# ----- Tech stack -----
+stack:
+  language: typescript
+  runtime: node@22
+  package_manager: pnpm
+  framework: fastify
+  database: postgres@16
+  cache: redis@7
+  observability:
+    logs: seq
+    traces: seq (via OTel Collector)
+    sdk: opentelemetry
+
+# ----- Environments -----
+environments:
+  local:
+    app_url: http://localhost:3000
+    seq_url: http://localhost:5341
+    db_host: localhost:5432
+    db_name: app
+    db_readonly_user: ai_readonly
+  test:
+    app_url: https://test.example.com
+    seq_url: https://seq-test.example.com
+    db_host: TODO
+    db_name: app_test
+    db_readonly_user: ai_readonly
+  prod:
+    app_url: https://example.com
+    seq_url: https://seq.example.com
+    db_host: TODO
+    db_name: app_prod
+    db_readonly_user: ai_readonly
+
+# ----- Required log fields -----
+# Every log line MUST carry these. The AI relies on them to correlate evidence.
+observability:
+  required_fields:
+    - service       # e.g. "discord-bot-api"
+    - env           # local | test | prod
+    - git_sha
+    - request_id
+    - trace_id
+    - event         # stable dotted identifier, e.g. "verification.failed"
+  optional_fields:
+    - user_id_hash
+    - duration_ms
+    - error_name
+    - error_message
+  pii_policy:
+    redact:
+      - password
+      - token
+      - api_key
+      - apiKey
+      - secret
+      - authorization
+      - cookie
+    hash_before_log:
+      - email
+      - phone
+      - user_id
+
+# ----- Common AI-debug queries -----
+# Stable, named queries the AI should reach for first.
+debug:
+  common_queries:
+    recent_errors: "level = 'error' and @Timestamp > Now() - 1h"
+    server_start_failed: "event = 'server.start_failed'"
+    slow_requests: "duration_ms > 1000"
+  trace_correlation_field: trace_id
+  request_correlation_field: request_id
+
+# ----- Commands AI may run -----
+# The AI is allowed to run anything in `safe`. Anything in `dangerous`
+# requires the user to confirm.
+commands:
+  safe:
+    test: pnpm test
+    typecheck: pnpm typecheck
+    lint: pnpm lint
+    build: pnpm build
+    compose_logs: docker compose logs --tail=200
+    db_describe: psql "$DATABASE_URL_READONLY" -c "\\d+"
+  dangerous:
+    migrate: pnpm db:migrate
+    seed: pnpm db:seed
+    compose_down: docker compose down -v
+
+# ----- AI tool permissions -----
+ai:
+  allowed:
+    - read_logs_via_seq
+    - read_traces_via_seq
+    - read_db_via_readonly_role
+    - read_docker_status
+    - read_test_results
+    - read_git_history
+    - propose_code_changes
+    - run_tests
+  forbidden:
+    - write_to_production_db
+    - read_pii_in_clear_text
+    - access_secrets_outside_env_example
+    - force_push_to_main
+    - bypass_pre_commit_hooks
+    - execute_arbitrary_shell_in_prod

@@ -1,0 +1,33 @@
+# =============================================================================
+# Local development overrides
+# =============================================================================
+# Apply with:
+#   docker compose -f compose.yml -f compose.local.yml up --watch
+# =============================================================================
+
+services:
+  app:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+          ignore:
+            - node_modules/
+        - action: sync
+          path: ./tests
+          target: /app/tests
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./Dockerfile
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests

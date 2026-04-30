@@ -1,0 +1,48 @@
+{
+  "name": "ai-native-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-native development starter: Docker Compose + Postgres + Seq + OpenTelemetry + Redis. Built so AI agents can debug without a human pasting logs.",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "tsx watch --import ./src/lib/otel.ts src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --import ./dist/lib/otel.js dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "echo 'TODO: wire up your migration tool (drizzle-kit / prisma / knex)'",
+    "db:seed": "echo 'TODO: wire up your seed script'",
+    "compose:up": "docker compose -f compose.yml -f compose.local.yml up --watch",
+    "compose:down": "docker compose down",
+    "compose:logs": "docker compose logs -f --tail=200",
+    "debug:logs": "bash scripts/debug-logs.sh"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.55.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.57.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.57.0",
+    "@opentelemetry/resources": "^1.30.0",
+    "@opentelemetry/sdk-logs": "^0.57.0",
+    "@opentelemetry/sdk-node": "^0.57.0",
+    "@opentelemetry/sdk-trace-node": "^1.30.0",
+    "@opentelemetry/semantic-conventions": "^1.30.0",
+    "fastify": "^5.2.1",
+    "pino": "^9.6.0",
+    "pino-opentelemetry-transport": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.9"
+  }
+}
